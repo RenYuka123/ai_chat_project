@@ -1,16 +1,20 @@
+import { CHAT_API_ENDPOINT, DEFAULT_CHAT_TIMEOUT } from '@/utils/constants'
+
 export interface ChatApiResponse {
   reply: string
 }
 
+/**
+ * 發送聊天消息到 AI
+ */
 export async function sendChatMessage(message: string): Promise<ChatApiResponse> {
   const controller = new AbortController()
-
   const timeout = setTimeout(() => {
     controller.abort()
-  }, 10000)
+  }, DEFAULT_CHAT_TIMEOUT)
 
   try {
-    const res = await fetch('http://localhost:3001/api/chat', {
+    const res = await fetch(CHAT_API_ENDPOINT, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

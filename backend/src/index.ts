@@ -1,55 +1,38 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
-import OpenAI from 'openai'
+import { initializeOpenAIClient } from './config/openai.js'
+import { connectToDatabase } from './config/mongodb.js'
+import routes from './routes/index.js'
 
 dotenv.config()
 
 const app = express()
 const port = process.env.PORT || 3001
 
-const client = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-  baseURL: 'https://api.groq.com/openai/v1',
-})
+// Initialize OpenAI client
+initializeOpenAIClient()
 
+// Middleware
 app.use(cors())
 app.use(express.json())
 
-app.get('/health', (_, res) => {
-  res.json({ ok: true })
-})
+// Routes
+app.use('/', routes)
 
-app.post('/api/chat', async (req, res) => {
+// Start server with database connection
+async function start() {
   try {
-    const { message } = req.body ?? {}
+    // 連接到 MongoDB
+    await connectToDatabase()
 
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ message: 'message is required' })
-    }
-
-    const completion = await client.chat.completions.create({
-      model: 'llama-3.1-8b-instant',
-      messages: [
-        {
-          role: 'system',
-          content: '你是一位專業投資分析助手，回答精簡、條列。',
-        },
-        {
-          role: 'user',
-          content: message,
-        },
-      ],
+    app.listen(port, () => {
+      console.log(`✅ Server running at http://localhost:${port}`)
     })
-
-    const reply  = completion.choices?.[0]?.message?.content || ''
-    return res.json({ reply  })
   } catch (error) {
-    console.error('chat error:', error)
-    return res.status(500).json({ message: 'AI failed' })
+    console.error('❌ Failed to start server:', error)
+    process.exit(1)
   }
-})
+}
 
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`)
-})
+start()

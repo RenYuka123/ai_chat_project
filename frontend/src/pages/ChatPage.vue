@@ -28,7 +28,7 @@ import { nextTick, ref, watch } from 'vue'
 import ChatInput from '@/components/chat/ChatInput.vue'
 import MessageList from '@/components/chat/MessageList.vue'
 import type { ChatMessage } from '@/types/chat'
-import { sendChatMessage } from '@/services/chatApi'
+import { sendChatMessage } from '@/api/chat'
 
 const messages = ref<ChatMessage[]>([
   {
