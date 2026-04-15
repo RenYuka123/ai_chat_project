@@ -18,9 +18,9 @@ const router: ExpressRouter = Router()
 /**
  * GET /api/portfolio/stats - 獲取投資組合統計
  */
-router.get('/api/portfolio/stats', (_req: Request, res: Response) => {
+router.get('/api/portfolio/stats', async (_req: Request, res: Response) => {
   try {
-    const stats = calculatePortfolioStats()
+    const stats = await calculatePortfolioStats()
     res.json({
       data: stats,
       message: 'Portfolio stats retrieved successfully',
@@ -36,9 +36,9 @@ router.get('/api/portfolio/stats', (_req: Request, res: Response) => {
 /**
  * GET /api/portfolio/distribution - 獲取投資分布
  */
-router.get('/api/portfolio/distribution', (_req: Request, res: Response) => {
+router.get('/api/portfolio/distribution', async (_req: Request, res: Response) => {
   try {
-    const distribution = getDistribution()
+    const distribution = await getDistribution()
     res.json({
       data: distribution,
       message: 'Investment distribution retrieved successfully',
@@ -55,10 +55,10 @@ router.get('/api/portfolio/distribution', (_req: Request, res: Response) => {
  * GET /api/portfolio/records/recent - 獲取最近投資紀錄
  * Query: limit (default: 5)
  */
-router.get('/api/portfolio/records/recent', (req: Request, res: Response) => {
+router.get('/api/portfolio/records/recent', async (req: Request, res: Response) => {
   try {
     const limit = parseInt(req.query.limit as string) || 5
-    const records = getRecentRecords(Math.min(limit, 100)) // 最多100筆
+    const records = await getRecentRecords(Math.min(limit, 100)) // 最多100筆
     res.json({
       data: records,
       message: 'Recent records retrieved successfully',
@@ -74,7 +74,7 @@ router.get('/api/portfolio/records/recent', (req: Request, res: Response) => {
 /**
  * GET /api/portfolio/records/type/:type - 獲取特定類型的投資紀錄
  */
-router.get('/api/portfolio/records/type/:type', (req: Request, res: Response) => {
+router.get('/api/portfolio/records/type/:type', async (req: Request, res: Response) => {
   try {
     const type = req.params.type as string | undefined
     const validTypes = ['stock', 'etf', 'fund', 'cash']
@@ -85,7 +85,7 @@ router.get('/api/portfolio/records/type/:type', (req: Request, res: Response) =>
       })
     }
 
-    const records = getRecordsByType(type)
+    const records = await getRecordsByType(type)
     res.json({
       data: records,
       message: `Records of type '${type}' retrieved successfully`,
@@ -101,7 +101,7 @@ router.get('/api/portfolio/records/type/:type', (req: Request, res: Response) =>
 /**
  * POST /api/portfolio/records - 新增投資紀錄
  */
-router.post('/api/portfolio/records', (req: Request, res: Response) => {
+router.post('/api/portfolio/records', async (req: Request, res: Response) => {
   try {
     const { date, symbol, name, type, amount, currentValue, quantity, avgCost, currentPrice } =
       req.body
@@ -125,7 +125,7 @@ router.post('/api/portfolio/records', (req: Request, res: Response) => {
     const profitLoss = currentValue - amount
     const profitLossRate = (profitLoss / amount) * 100
 
-    const newRecord = addInvestmentRecord({
+    const newRecord = await addInvestmentRecord({
       date,
       symbol,
       name,
